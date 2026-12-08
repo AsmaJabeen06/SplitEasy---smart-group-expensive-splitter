@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+
+  <title>SplitEasy - Expense Splitter</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- LOGIN AND SIGNUP SCREEN -->
+
+  <div class="auth-container" id="authScreen">
+
+    <div class="auth-card">
+
+      <div class="logo">💸</div>
+
+      <h1>SplitEasy</h1>
+
+      <p class="subtitle">
+        Split expenses. Stay friends.
+      </p>
+
+      <div
+        id="authMessage"
+        class="message"
+        role="status"
+        aria-live="polite"
+      >
+        Enter your details to continue.
+      </div>
+
+      <label for="email">Email address</label>
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+      >
+
+      <label for="password">Password</label>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button
+        type="button"
+        id="loginBtn"
+        class="primary-btn"
+      >
+        Login
+      </button>
+
+      <button
+        type="button"
+        id="signupBtn"
+        class="secondary-btn"
+      >
+        Create Account
+      </button>
+
+      <button
+        type="button"
+        id="googleBtn"
+        class="google-btn"
+      >
+        Continue with Google
+      </button>
+
+      <button
+        type="button"
+        id="forgotBtn"
+        class="text-btn"
+      >
+        Forgot password?
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- MAIN APPLICATION -->
+
+  <main id="appScreen" class="hidden">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+      <div>
+        <h1>💸 SplitEasy</h1>
+        <p>Make splitting expenses simple</p>
+      </div>
+
+      <div class="user-area">
+
+        <span id="userEmail"></span>
+
+        <button
+          type="button"
+          id="logoutBtn"
+          class="logout-btn"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <div class="container">
+
+      <!-- WELCOME -->
+
+      <section class="welcome">
+
+        <h2>Welcome to SplitEasy! 👋</h2>
+
+        <p>
+          Manage group expenses easily and settle up
+          without confusion.
+        </p>
+
+      </section>
+
+
+      <!-- ADD MEMBERS -->
+
+      <section class="panel">
+
+        <h2>1. Add Group Members</h2>
+
+        <p class="help">
+          Enter names separated by commas.
+        </p>
+
+        <input
+          id="membersInput"
+          type="text"
+          placeholder="Example: Asma, Ayesha, Rahul"
+          autocomplete="off"
+        >
+
+        <button
+          type="button"
+          id="addMembersBtn"
+          class="primary-btn"
+        >
+          Add Members
+        </button>
+
+        <div
+          id="membersList"
+          class="members-list"
+        ></div>
+
+      </section>
+
+
+      <!-- ADD EXPENSE -->
+
+      <section class="panel">
+
+        <h2>2. Add an Expense</h2>
+
+        <label for="expenseDescription">
+          Expense description
+        </label>
+
+        <input
+          id="expenseDescription"
+          type="text"
+          placeholder="Example: Lunch, Travel, Shopping"
+        >
+
+        <label for="expenseAmount">
+          Amount (₹)
+        </label>
+
+        <input
+          id="expenseAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          placeholder="Enter amount"
+        >
+
+        <label for="paidBy">
+          Who paid?
+        </label>
+
+        <select id="paidBy">
+          <option value="">Select a member</option>
+        </select>
+
+        <label for="splitType">
+          How should this expense be split?
+        </label>
+
+        <select id="splitType">
+
+          <option value="equal">
+            Split equally
+          </option>
+
+          <option value="custom">
+            Custom amounts
+          </option>
+
+        </select>
+
+        <div
+          id="customSplitArea"
+          class="custom-area hidden"
+        >
+
+          <p class="help">
+            Enter how much each person should pay
+            for this expense.
+          </p>
+
+          <div id="customSplitInputs"></div>
+
+        </div>
+
+        <button
+          type="button"
+          id="addExpenseBtn"
+          class="primary-btn"
+        >
+          Add Expense
+        </button>
+
+        <div
+          id="expenseList"
+          class="expense-list"
+        ></div>
+
+      </section>
+
+
+      <!-- TAX AND TIP -->
+
+      <section class="panel">
+
+        <h2>3. Add Tax or Tip (Optional)</h2>
+
+        <p class="help">
+          Tax and tip are shared according to each
+          person's expense share. Select who paid
+          the extra amount.
+        </p>
+
+        <label for="taxAmount">
+          Tax (₹)
+        </label>
+
+        <input
+          id="taxAmount"
+          type="number"
+          min="0"
+          step="0.01"
+          value="0"
+        >
+
+        <label for="tipAmount">
+          Tip (₹)
+        </label>
+
+        <input
+          id="tipAmount"
+          type="number"
+          min="0"
+          step="0.01"
+          value="0"
+        >
+
+        <label for="extraPaidBy">
+          Who paid the tax or tip?
+        </label>
+
+        <select id="extraPaidBy">
+          <option value="">Select a member</option>
+        </select>
+
+      </section>
+
+
+      <!-- CALCULATE -->
+
+      <section class="panel">
+
+        <h2>4. Calculate &amp; Settle</h2>
+
+        <button
+          type="button"
+          id="calculateBtn"
+          class="primary-btn"
+        >
+          Calculate Expenses
+        </button>
+
+        <div id="resultArea"></div>
+
+      </section>
+
+
+      <!-- EXPENSE HISTORY -->
+
+      <section class="panel">
+
+        <div class="section-heading">
+
+          <div>
+
+            <h2>5. Expense History</h2>
+
+            <p class="help">
+              Your saved calculations are available
+              across your devices.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            id="clearHistoryBtn"
+            class="danger-btn"
+          >
+            Clear History
+          </button>
+
+        </div>
+
+        <div
+          id="historyStatus"
+          class="help"
+          aria-live="polite"
+        ></div>
+
+        <div id="historyList"></div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+
+  <!-- IMPORTANT: FIREBASE NEEDS MODULE SCRIPT -->
+
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>
