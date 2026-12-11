@@ -2,16 +2,27 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-  getAuth, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, GoogleAuthProvider,
-  signInWithPopup, sendPasswordResetEmail,
-  signOut, onAuthStateChanged, setPersistence,
-  browserLocalPersistence
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  getFirestore, collection, addDoc, getDocs,
-  deleteDoc, doc, serverTimestamp
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 // =====================================
@@ -19,7 +30,7 @@ import {
 // =====================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBUaBeAm0ZDR7FeaXY_3h8S2pxmP8UhL3k",
+  apiKey: "AIzaSyBUaBeAm0ZDR7FeXY_3h8S2pxmP8UhL3k",
   authDomain: "smart-group-expensive-splitter.firebaseapp.com",
   projectId: "smart-group-expensive-splitter",
   storageBucket: "smart-group-expensive-splitter.firebasestorage.app",
@@ -164,7 +175,13 @@ $("loginBtn").addEventListener("click", async () => {
 
   try {
     showAuthMessage("Logging in...", true);
-    await signInWithEmailAndPassword(auth, email, password);
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
   } catch (error) {
     console.error(error);
     showAuthMessage(error.message);
@@ -176,8 +193,14 @@ $("loginBtn").addEventListener("click", async () => {
 // =====================================
 
 $("signupBtn").addEventListener("click", async () => {
+  const name = $("name").value.trim();
   const email = $("email").value.trim();
   const password = $("password").value;
+
+  if (!name) {
+    showAuthMessage("Please enter your name.");
+    return;
+  }
 
   if (!email || !password) {
     showAuthMessage("Please enter your email and password.");
@@ -185,14 +208,33 @@ $("signupBtn").addEventListener("click", async () => {
   }
 
   if (password.length < 6) {
-    showAuthMessage("Password must contain at least 6 characters.");
+    showAuthMessage(
+      "Password must contain at least 6 characters."
+    );
     return;
   }
 
   try {
     showAuthMessage("Creating your account...", true);
-    await createUserWithEmailAndPassword(auth, email, password);
-    showAuthMessage("Account created successfully!", true);
+
+    const userCredential =
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+    await updateProfile(userCredential.user, {
+      displayName: name
+    });
+
+    $("userEmail").textContent = name;
+
+    showAuthMessage(
+      "Account created successfully!",
+      true
+    );
+
   } catch (error) {
     console.error(error);
     showAuthMessage(error.message);
@@ -206,7 +248,9 @@ $("signupBtn").addEventListener("click", async () => {
 $("googleBtn").addEventListener("click", async () => {
   try {
     showAuthMessage("Opening Google sign-in...", true);
+
     await signInWithPopup(auth, googleProvider);
+
   } catch (error) {
     console.error(error);
     showAuthMessage(error.message);
@@ -226,9 +270,18 @@ $("forgotBtn").addEventListener("click", async () => {
   }
 
   try {
-    showAuthMessage("Sending password reset email...", true);
+    showAuthMessage(
+      "Sending password reset email...",
+      true
+    );
+
     await sendPasswordResetEmail(auth, email);
-    showAuthMessage("Password reset email sent. Check your inbox.", true);
+
+    showAuthMessage(
+      "Password reset email sent. Check your inbox.",
+      true
+    );
+
   } catch (error) {
     console.error(error);
     showAuthMessage(error.message);
@@ -242,6 +295,7 @@ $("forgotBtn").addEventListener("click", async () => {
 $("logoutBtn").addEventListener("click", async () => {
   try {
     await signOut(auth);
+
   } catch (error) {
     console.error(error);
     showMessage(error.message);
@@ -324,6 +378,7 @@ function renderMembers() {
         }
 
         members.splice(index, 1);
+
         renderMembers();
         updatePayerOptions();
         renderCustomSplitInputs();
@@ -353,7 +408,10 @@ function updatePayerOptions() {
 // CUSTOM SPLIT INPUTS
 // =====================================
 
-$("splitType").addEventListener("change", renderCustomSplitInputs);
+$("splitType").addEventListener(
+  "change",
+  renderCustomSplitInputs
+);
 
 function renderCustomSplitInputs() {
   const area = $("customSplitArea");
@@ -415,18 +473,27 @@ $("addExpenseBtn").addEventListener("click", () => {
   const shares = {};
 
   if (splitType === "equal") {
-    const each = Math.floor(amountCents / members.length);
+    const each = Math.floor(
+      amountCents / members.length
+    );
+
     let remaining = amountCents;
 
     members.forEach((name, index) => {
-      const share = index === members.length - 1 ? remaining : each;
+      const share =
+        index === members.length - 1
+          ? remaining
+          : each;
+
       shares[name] = fromCents(share);
       remaining -= share;
     });
 
   } else {
     const inputs = [
-      ...$("customSplitInputs").querySelectorAll("[data-custom-share]")
+      ...$("customSplitInputs").querySelectorAll(
+        "[data-custom-share]"
+      )
     ];
 
     members.forEach(name => {
@@ -443,16 +510,25 @@ $("addExpenseBtn").addEventListener("click", () => {
       }
     });
 
-    if (Object.values(shares).some(value => !Number.isFinite(value))) {
+    if (
+      Object.values(shares).some(
+        value => !Number.isFinite(value)
+      )
+    ) {
       showMessage("Custom split amounts cannot be negative.");
       return;
     }
 
     const customTotal = Object.values(shares)
-      .reduce((sum, value) => sum + toCents(value), 0);
+      .reduce(
+        (sum, value) => sum + toCents(value),
+        0
+      );
 
     if (customTotal !== amountCents) {
-      showMessage(`Custom split total must equal ${money(amount)}.`);
+      showMessage(
+        `Custom split total must equal ${money(amount)}.`
+      );
       return;
     }
   }
@@ -498,15 +574,27 @@ function renderExpenses() {
             <th>ACTION</th>
           </tr>
         </thead>
+
         <tbody>
           ${expenses.map((expense, index) => `
             <tr>
-              <td><strong>${escapeHtml(expense.description)}</strong></td>
-              <td>${money(expense.amount)}</td>
-              <td>${escapeHtml(expense.paidBy)}</td>
-              <td>${expense.splitType === "custom" ? "Custom" : "Equal"}</td>
               <td>
-                <button class="remove-btn" data-remove-expense="${index}">
+                <strong>${escapeHtml(expense.description)}</strong>
+              </td>
+
+              <td>${money(expense.amount)}</td>
+
+              <td>${escapeHtml(expense.paidBy)}</td>
+
+              <td>
+                ${expense.splitType === "custom" ? "Custom" : "Equal"}
+              </td>
+
+              <td>
+                <button
+                  class="remove-btn"
+                  data-remove-expense="${index}"
+                >
                   Remove
                 </button>
               </td>
@@ -521,7 +609,11 @@ function renderExpenses() {
     .querySelectorAll("[data-remove-expense]")
     .forEach(button => {
       button.addEventListener("click", () => {
-        expenses.splice(Number(button.dataset.removeExpense), 1);
+        expenses.splice(
+          Number(button.dataset.removeExpense),
+          1
+        );
+
         renderExpenses();
         invalidateResult();
       });
@@ -532,28 +624,47 @@ function renderExpenses() {
 // DISTRIBUTE TAX AND TIP
 // =====================================
 
-function distributeExtra(extraCents, sharesCents, totalCents, names) {
+function distributeExtra(
+  extraCents,
+  sharesCents,
+  totalCents,
+  names
+) {
   const allocations = Object.fromEntries(
     names.map(name => [name, 0])
   );
 
-  if (extraCents === 0 || totalCents <= 0) return allocations;
+  if (extraCents === 0 || totalCents <= 0) {
+    return allocations;
+  }
 
   const portions = names.map(name => {
-    const exact = extraCents * sharesCents[name] / totalCents;
+    const exact =
+      extraCents * sharesCents[name] / totalCents;
+
     const whole = Math.floor(exact);
     allocations[name] = whole;
 
-    return { name, remainder: exact - whole };
+    return {
+      name,
+      remainder: exact - whole
+    };
   });
 
   let remaining = extraCents -
-    Object.values(allocations).reduce((a, b) => a + b, 0);
+    Object.values(allocations).reduce(
+      (a, b) => a + b,
+      0
+    );
 
-  portions.sort((a, b) => b.remainder - a.remainder);
+  portions.sort(
+    (a, b) => b.remainder - a.remainder
+  );
 
   for (let i = 0; i < remaining; i++) {
-    allocations[portions[i % portions.length].name]++;
+    allocations[
+      portions[i % portions.length].name
+    ]++;
   }
 
   return allocations;
@@ -577,7 +688,12 @@ $("calculateBtn").addEventListener("click", () => {
   const tax = Number($("taxAmount").value || 0);
   const tip = Number($("tipAmount").value || 0);
 
-  if (!Number.isFinite(tax) || !Number.isFinite(tip) || tax < 0 || tip < 0) {
+  if (
+    !Number.isFinite(tax) ||
+    !Number.isFinite(tip) ||
+    tax < 0 ||
+    tip < 0
+  ) {
     showMessage("Tax and tip cannot be negative.");
     return;
   }
@@ -592,19 +708,27 @@ $("calculateBtn").addEventListener("click", () => {
     return;
   }
 
-  const paidCents = Object.fromEntries(members.map(name => [name, 0]));
-  const sharesCents = Object.fromEntries(members.map(name => [name, 0]));
+  const paidCents = Object.fromEntries(
+    members.map(name => [name, 0])
+  );
+
+  const sharesCents = Object.fromEntries(
+    members.map(name => [name, 0])
+  );
 
   expenses.forEach(expense => {
     paidCents[expense.paidBy] += toCents(expense.amount);
 
     members.forEach(name => {
-      sharesCents[name] += toCents(expense.shares[name] || 0);
+      sharesCents[name] += toCents(
+        expense.shares[name] || 0
+      );
     });
   });
 
   const expenseTotalCents = expenses.reduce(
-    (sum, item) => sum + toCents(item.amount), 0
+    (sum, item) => sum + toCents(item.amount),
+    0
   );
 
   if (expenseTotalCents <= 0) {
@@ -613,11 +737,17 @@ $("calculateBtn").addEventListener("click", () => {
   }
 
   const taxShares = distributeExtra(
-    taxCents, sharesCents, expenseTotalCents, members
+    taxCents,
+    sharesCents,
+    expenseTotalCents,
+    members
   );
 
   const tipShares = distributeExtra(
-    tipCents, sharesCents, expenseTotalCents, members
+    tipCents,
+    sharesCents,
+    expenseTotalCents,
+    members
   );
 
   if (extraCents > 0) {
@@ -630,37 +760,50 @@ $("calculateBtn").addEventListener("click", () => {
 
   members.forEach(name => {
     const finalShare =
-      sharesCents[name] + taxShares[name] + tipShares[name];
+      sharesCents[name] +
+      taxShares[name] +
+      tipShares[name];
 
     paid[name] = fromCents(paidCents[name]);
     shares[name] = fromCents(finalShare);
-    balances[name] = fromCents(paidCents[name] - finalShare);
+
+    balances[name] = fromCents(
+      paidCents[name] - finalShare
+    );
   });
 
   const totalCents = expenseTotalCents + extraCents;
 
   const result = {
     members: [...members],
+
     expenses: expenses.map(item => ({
       ...item,
       shares: { ...item.shares }
     })),
+
     paid,
     shares,
     balances,
+
     settlements: calculateSettlements(balances),
+
     expenseTotal: fromCents(expenseTotalCents),
     tax: fromCents(taxCents),
     tip: fromCents(tipCents),
+
     extraPaidBy: extraCents > 0 ? extraPaidBy : "",
+
     total: fromCents(totalCents)
   };
 
   latestResult = result;
+
   renderResult(result, true);
 
   saveHistoryRecord(result).catch(error => {
     console.error("History save failed:", error);
+
     showMessage(
       "Calculation completed, but cloud saving failed. Check your internet connection and Firestore rules."
     );
@@ -675,19 +818,38 @@ function calculateSettlements(balances) {
   const creditors = [];
   const debtors = [];
 
-  Object.entries(balances).forEach(([name, balance]) => {
-    const cents = toCents(balance);
+  Object.entries(balances).forEach(
+    ([name, balance]) => {
+      const cents = toCents(balance);
 
-    if (cents > 0) creditors.push({ name, amount: cents });
-    else if (cents < 0) debtors.push({ name, amount: -cents });
-  });
+      if (cents > 0) {
+        creditors.push({
+          name,
+          amount: cents
+        });
+
+      } else if (cents < 0) {
+        debtors.push({
+          name,
+          amount: -cents
+        });
+      }
+    }
+  );
 
   const settlements = [];
+
   let i = 0;
   let j = 0;
 
-  while (i < debtors.length && j < creditors.length) {
-    const amount = Math.min(debtors[i].amount, creditors[j].amount);
+  while (
+    i < debtors.length &&
+    j < creditors.length
+  ) {
+    const amount = Math.min(
+      debtors[i].amount,
+      creditors[j].amount
+    );
 
     if (amount > 0) {
       settlements.push({
@@ -712,7 +874,8 @@ function calculateSettlements(balances) {
 // =====================================
 
 function renderResult(result, showActions = true) {
-  const perPerson = result.total / result.members.length;
+  const perPerson =
+    result.total / result.members.length;
 
   const balanceRows = result.members.map(name => {
     const balance = result.balances[name];
@@ -723,6 +886,7 @@ function renderResult(result, showActions = true) {
     if (balance > 0.001) {
       balanceClass = "balance-positive";
       balanceText = "+" + money(balance);
+
     } else if (balance < -0.001) {
       balanceClass = "balance-negative";
       balanceText = "-" + money(Math.abs(balance));
@@ -733,7 +897,9 @@ function renderResult(result, showActions = true) {
         <td><strong>${escapeHtml(name)}</strong></td>
         <td>${money(result.paid[name])}</td>
         <td>${money(result.shares[name])}</td>
-        <td class="${balanceClass}"><strong>${balanceText}</strong></td>
+        <td class="${balanceClass}">
+          <strong>${balanceText}</strong>
+        </td>
       </tr>
     `;
   }).join("");
@@ -746,6 +912,7 @@ function renderResult(result, showActions = true) {
           <td><strong>${money(item.amount)}</strong></td>
         </tr>
       `).join("")
+
     : `
         <tr>
           <td colspan="3">Everyone is settled up!</td>
@@ -753,9 +920,14 @@ function renderResult(result, showActions = true) {
       `;
 
   $("resultArea").innerHTML = `
-    <div class="result-card trip-dashboard" id="printableResult">
+    <div
+      class="result-card trip-dashboard"
+      id="printableResult"
+    >
 
-      <h2 class="dashboard-title">TRIP EXPENSE DASHBOARD</h2>
+      <h2 class="dashboard-title">
+        TRIP EXPENSE DASHBOARD
+      </h2>
 
       <div class="dashboard-cards">
 
@@ -777,6 +949,7 @@ function renderResult(result, showActions = true) {
 
         <div class="dashboard-table-wrapper">
           <table class="dashboard-table">
+
             <thead>
               <tr>
                 <th>MEMBER</th>
@@ -785,9 +958,11 @@ function renderResult(result, showActions = true) {
                 <th>BALANCE</th>
               </tr>
             </thead>
+
             <tbody>
               ${balanceRows}
             </tbody>
+
           </table>
         </div>
 
@@ -799,6 +974,7 @@ function renderResult(result, showActions = true) {
 
         <div class="dashboard-table-wrapper">
           <table class="dashboard-table settlement-table">
+
             <thead>
               <tr>
                 <th>FROM</th>
@@ -806,9 +982,11 @@ function renderResult(result, showActions = true) {
                 <th>AMOUNT</th>
               </tr>
             </thead>
+
             <tbody>
               ${settlementRows}
             </tbody>
+
           </table>
         </div>
 
@@ -834,9 +1012,20 @@ function renderResult(result, showActions = true) {
   `;
 
   if (showActions) {
-    $("copyResultBtn").addEventListener("click", copyResult);
-    $("shareResultBtn").addEventListener("click", shareResult);
-    $("printResultBtn").addEventListener("click", () => window.print());
+    $("copyResultBtn").addEventListener(
+      "click",
+      copyResult
+    );
+
+    $("shareResultBtn").addEventListener(
+      "click",
+      shareResult
+    );
+
+    $("printResultBtn").addEventListener(
+      "click",
+      () => window.print()
+    );
   }
 }
 
@@ -848,7 +1037,10 @@ function resultAsText(result) {
   let text = "TRIP EXPENSE DASHBOARD\n\n";
 
   text += `Total Expenses: ${money(result.total)}\n`;
-  text += `Per Person Share: ${money(result.total / result.members.length)}\n\n`;
+
+  text += `Per Person Share: ${money(
+    result.total / result.members.length
+  )}\n\n`;
 
   text += "INDIVIDUAL BALANCE SUMMARY\n";
   text += "MEMBER | PAID | SHARE | BALANCE\n";
@@ -862,6 +1054,7 @@ function resultAsText(result) {
 
   if (!result.settlements.length) {
     text += "Everyone is settled up!\n";
+
   } else {
     result.settlements.forEach(item => {
       text += `${item.from} | ${item.to} | ${money(item.amount)}\n`;
@@ -879,8 +1072,12 @@ async function copyResult() {
   if (!latestResult) return;
 
   try {
-    await navigator.clipboard.writeText(resultAsText(latestResult));
+    await navigator.clipboard.writeText(
+      resultAsText(latestResult)
+    );
+
     showMessage("Dashboard summary copied!");
+
   } catch {
     showMessage("Could not copy the summary.");
   }
@@ -901,15 +1098,21 @@ async function shareResult() {
         title: "SplitEasy Trip Expense Dashboard",
         text
       });
+
     } catch (error) {
       if (error.name !== "AbortError") {
         showMessage("Unable to share the summary.");
       }
     }
+
   } else {
     try {
       await navigator.clipboard.writeText(text);
-      showMessage("Summary copied. You can paste it into WhatsApp.");
+
+      showMessage(
+        "Summary copied. You can paste it into WhatsApp."
+      );
+
     } catch {
       showMessage("Unable to share or copy.");
     }
@@ -943,10 +1146,13 @@ async function saveHistoryRecord(result) {
 async function loadHistory() {
   if (!currentUser) return;
 
-  $("historyStatus").textContent = "Loading your history...";
+  $("historyStatus").textContent =
+    "Loading your history...";
 
   try {
-    const snapshot = await getDocs(historyCollection());
+    const snapshot = await getDocs(
+      historyCollection()
+    );
 
     historyCache = snapshot.docs.map(document => ({
       id: document.id,
@@ -956,6 +1162,7 @@ async function loadHistory() {
     historyCache.sort((a, b) => {
       const dateA = a.createdAt?.toMillis?.() || 0;
       const dateB = b.createdAt?.toMillis?.() || 0;
+
       return dateB - dateA;
     });
 
@@ -992,90 +1199,136 @@ function renderHistory() {
 
     return `
       <div class="history-item">
+
         <div>
-          <strong>${escapeHtml(item.title || "Expense calculation")}</strong>
+          <strong>
+            ${escapeHtml(item.title || "Expense calculation")}
+          </strong>
+
           <br>
-          <small>${escapeHtml(date)} · ${money(item.total)}</small>
+
+          <small>
+            ${escapeHtml(date)} · ${money(item.total)}
+          </small>
         </div>
 
         <div class="action-buttons">
-          <button data-view-history="${escapeHtml(item.id)}">View</button>
-          <button class="delete-btn" data-delete-history="${escapeHtml(item.id)}">
+
+          <button data-view-history="${escapeHtml(item.id)}">
+            View
+          </button>
+
+          <button
+            class="delete-btn"
+            data-delete-history="${escapeHtml(item.id)}"
+          >
             Delete
           </button>
+
         </div>
+
       </div>
     `;
   }).join("");
 
-  container.querySelectorAll("[data-view-history]").forEach(button => {
-    button.addEventListener("click", () => {
-      const item = historyCache.find(
-        record => record.id === button.dataset.viewHistory
-      );
+  container
+    .querySelectorAll("[data-view-history]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const item = historyCache.find(
+          record =>
+            record.id === button.dataset.viewHistory
+        );
 
-      if (item?.result) {
-        latestResult = item.result;
-        renderResult(item.result, true);
+        if (item?.result) {
+          latestResult = item.result;
 
-        $("resultArea").scrollIntoView({
-          behavior: "smooth"
-        });
-      }
+          renderResult(item.result, true);
+
+          $("resultArea").scrollIntoView({
+            behavior: "smooth"
+          });
+        }
+      });
     });
-  });
 
-  container.querySelectorAll("[data-delete-history]").forEach(button => {
-    button.addEventListener("click", async () => {
-      const id = button.dataset.deleteHistory;
+  container
+    .querySelectorAll("[data-delete-history]")
+    .forEach(button => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.deleteHistory;
 
-      if (!confirm("Delete this history record?")) return;
+        if (!confirm("Delete this history record?")) {
+          return;
+        }
 
-      try {
-        await deleteDoc(doc(historyCollection(), id));
-        await loadHistory();
-      } catch (error) {
-        console.error(error);
-        showMessage("Could not delete this history record.");
-      }
+        try {
+          await deleteDoc(
+            doc(historyCollection(), id)
+          );
+
+          await loadHistory();
+
+        } catch (error) {
+          console.error(error);
+
+          showMessage(
+            "Could not delete this history record."
+          );
+        }
+      });
     });
-  });
 }
 
 // =====================================
 // CLEAR ALL HISTORY
 // =====================================
 
-$("clearHistoryBtn").addEventListener("click", async () => {
-  if (!currentUser) return;
+$("clearHistoryBtn").addEventListener(
+  "click",
+  async () => {
+    if (!currentUser) return;
 
-  if (!historyCache.length) {
-    showMessage("There is no history to delete.");
-    return;
-  }
-
-  if (!confirm("Are you sure you want to delete ALL your expense history?")) {
-    return;
-  }
-
-  try {
-    $("historyStatus").textContent = "Deleting history...";
-
-    const snapshot = await getDocs(historyCollection());
-
-    for (const document of snapshot.docs) {
-      await deleteDoc(document.ref);
+    if (!historyCache.length) {
+      showMessage("There is no history to delete.");
+      return;
     }
 
-    await loadHistory();
-    showMessage("All expense history deleted.");
+    if (
+      !confirm(
+        "Are you sure you want to delete ALL your expense history?"
+      )
+    ) {
+      return;
+    }
 
-  } catch (error) {
-    console.error(error);
-    showMessage("Could not clear history. Please try again.");
-    await loadHistory();
+    try {
+      $("historyStatus").textContent =
+        "Deleting history...";
+
+      const snapshot = await getDocs(
+        historyCollection()
+      );
+
+      for (const document of snapshot.docs) {
+        await deleteDoc(document.ref);
+      }
+
+      await loadHistory();
+
+      showMessage("All expense history deleted.");
+
+    } catch (error) {
+      console.error(error);
+
+      showMessage(
+        "Could not clear history. Please try again."
+      );
+
+      await loadHistory();
+    }
   }
-});
+);
 
 // =====================================
 // START APPLICATION

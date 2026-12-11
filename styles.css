@@ -760,3 +760,140 @@ button:disabled {
         print-color-adjust: exact;
     }
 }
+
+
+/* =====================================
+   UPDATED LOGIN / SIGNUP DESIGN
+   Dashboard styles remain unchanged
+===================================== */
+
+.auth-card {
+    max-width: 430px;
+    padding: 35px;
+}
+
+.auth-card h2 {
+    color: #253047;
+    font-size: 23px;
+    text-align: left;
+    margin-top: 20px;
+    margin-bottom: 5px;
+}
+
+.auth-description {
+    color: #7b8498;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.auth-card .subtitle {
+    margin-bottom: 22px;
+}
+
+/* NAME FIELD */
+
+#nameField {
+    margin-bottom: 15px;
+}
+
+/* FORGOT PASSWORD */
+
+.forgot-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 5px;
+}
+
+.forgot-section .text-btn {
+    margin: 0;
+    padding: 4px 0;
+    font-size: 13px;
+}
+
+/* LOGIN AND SIGNUP BUTTON */
+
+.auth-card .primary-btn {
+    margin-top: 15px;
+    background: #536dfe;
+    color: #ffffff;
+}
+
+/* DIVIDER */
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 15px;
+}
+
+.auth-divider span {
+    flex: 1;
+    height: 1px;
+    background: #e5e8ef;
+}
+
+.auth-divider p {
+    color: #929bad;
+    font-size: 12px;
+}
+
+/* GOOGLE BUTTON */
+
+.auth-card .google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 0;
+    background: #ffffff;
+    border: 1px solid #dce1ed;
+    color: #30394b;
+}
+
+.google-btn img {
+    width: 19px;
+    height: 19px;
+}
+
+/* LOGIN / SIGNUP SWITCH */
+
+.auth-switch {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #7b8498;
+}
+
+.auth-switch .text-link {
+    display: inline;
+    margin: 0 0 0 4px;
+    padding: 0;
+    background: transparent;
+    color: #536dfe;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.auth-switch .text-link:hover {
+    text-decoration: underline;
+    opacity: 1;
+    transform: none;
+}
+
+/* RESPONSIVE LOGIN SCREEN */
+
+@media (max-width: 500px) {
+
+    .auth-container {
+        padding: 15px;
+    }
+
+    .auth-card {
+        padding: 25px 20px;
+    }
+
+    .auth-card h2 {
+        font-size: 21px;
+    }
+}
