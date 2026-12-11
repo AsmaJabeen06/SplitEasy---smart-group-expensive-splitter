@@ -30,7 +30,8 @@ import {
 // =====================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBUaBeAm0ZDR7FeXY_3h8S2pxmP8UhL3k",
+  // Corrected: matches the API key shown in Firebase Console
+  apiKey: "AIzaSyBUaBeAm0ZDR7FeaXY_3h8S2pxmP8UhL3k",
   authDomain: "smart-group-expensive-splitter.firebaseapp.com",
   projectId: "smart-group-expensive-splitter",
   storageBucket: "smart-group-expensive-splitter.firebasestorage.app",
